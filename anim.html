@@ -1,0 +1,636 @@
+ <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>meow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700&family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: white;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+        
+        .scene {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        /* Анимированный фон */
+        .bg-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            opacity: 0;
+        }
+        
+        /* Основное окно */
+        .window {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            max-width: 850px;
+            height: 75%;
+            max-height: 650px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 
+                        0 0 0 1px rgba(255, 255, 255, 0.1),
+                        inset 0 0 30px rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+            z-index: 10;
+            opacity: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 40px;
+            transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        
+        /* Текстовые элементы */
+        .text-pattern {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            opacity: 0;
+            transition: opacity 1.2s ease;
+        }
+        
+        .text-item {
+            font-family: 'Outfit', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            padding: 12px 24px;
+            border-radius: 18px;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: default;
+            user-select: none;
+        }
+        
+        .text-blue {
+            color: #6ab1ea;
+            background: rgba(106, 177, 234, 0.12);
+            box-shadow: 0 8px 20px rgba(106, 177, 234, 0.25),
+                        inset 0 0 12px rgba(106, 177, 234, 0.15);
+        }
+        
+        .text-pink {
+            color: #ff6b9d;
+            background: rgba(255, 107, 157, 0.12);
+            box-shadow: 0 8px 20px rgba(255, 107, 157, 0.25),
+                        inset 0 0 12px rgba(255, 107, 157, 0.15);
+        }
+        
+        .center-text {
+            position: absolute;
+            font-family: 'Poppins', sans-serif;
+            font-size: 64px;
+            font-weight: 700;
+            color: #ff3366;
+            text-shadow: 0 0 25px rgba(255, 51, 102, 0.8);
+            opacity: 0;
+            z-index: 15;
+            transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        /* Сердце - исправленная версия */
+        .heart-container {
+            position: absolute;
+            opacity: 0;
+            z-index: 20;
+            transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .heart {
+            position: relative;
+            width: 140px;
+            height: 130px;
+            filter: drop-shadow(0 0 20px rgba(255, 51, 102, 0.9));
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: center;
+        }
+        
+        .heart:before, 
+        .heart:after {
+            content: "";
+            position: absolute;
+            width: 70px;
+            height: 110px;
+            background: linear-gradient(45deg, #ff3366, #ff6b9d);
+            border-radius: 70px 70px 0 0;
+        }
+        
+        .heart:before {
+            left: 70px;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+        }
+        
+        .heart:after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+        
+        /* Текст любви */
+        .love-text {
+            position: absolute;
+            font-family: 'Poppins', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: #ff6b9d;
+            opacity: 0;
+            z-index: 25;
+            text-shadow: 0 0 15px rgba(255, 107, 157, 0.6);
+            white-space: nowrap;
+            transition: all 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        /* Фоновый текст */
+        .floating-text {
+            position: absolute;
+            font-size: 20px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.35);
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+        
+        /* Конфетти */
+        .confetti {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            opacity: 0;
+            z-index: 30;
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+        }
+        
+        /* Эффект свечения */
+        .glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 107, 157, 0.4) 0%, rgba(255, 107, 157, 0) 70%);
+            filter: blur(40px);
+            z-index: 2;
+            opacity: 0;
+        }
+        
+        /* Плавающие элементы */
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #6ab1ea, #9d65ff);
+            opacity: 0.1;
+            z-index: 3;
+            filter: blur(15px);
+        }
+        
+        /* Анимации */
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px) scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+        
+        @keyframes fadeOut {
+            from { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+            to { 
+                opacity: 0; 
+                transform: translateY(-30px) scale(0.95); 
+            }
+        }
+        
+        @keyframes float {
+            0% { 
+                transform: translateY(0) rotate(0) scale(1); 
+            }
+            33% { 
+                transform: translateY(-20px) rotate(3deg) scale(1.05); 
+            }
+            66% { 
+                transform: translateY(10px) rotate(-2deg) scale(1.03); 
+            }
+            100% { 
+                transform: translateY(0) rotate(0) scale(1); 
+            }
+        }
+        
+        @keyframes pulse {
+            0% { 
+                transform: scale(1); 
+            }
+            50% { 
+                transform: scale(1.15); 
+            }
+            100% { 
+                transform: scale(1); 
+            }
+        }
+        
+        @keyframes glow {
+            0% { 
+                text-shadow: 0 0 15px rgba(255, 51, 102, 0.7); 
+            }
+            50% { 
+                text-shadow: 0 0 30px rgba(255, 51, 102, 1), 0 0 40px rgba(255, 51, 102, 0.7); 
+            }
+            100% { 
+                text-shadow: 0 0 15px rgba(255, 51, 102, 0.7); 
+            }
+        }
+        
+        @keyframes particleAnim {
+            0% { 
+                opacity: 0;
+                transform: translateY(0) rotate(0) scale(0.5);
+            }
+            10% {
+                opacity: 0.8;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-150px) rotate(720deg) scale(1.2);
+            }
+        }
+        
+        @keyframes confettiFall {
+            0% {
+                opacity: 1;
+                top: -10px;
+                transform: rotate(0) scale(1);
+            }
+            80% {
+                opacity: 0.8;
+            }
+            100% {
+                opacity: 0;
+                top: 100vh;
+                transform: rotate(720deg) scale(1.2);
+            }
+        }
+        
+        @keyframes heartbeat {
+            0% {
+                transform: scale(1);
+            }
+            14% {
+                transform: scale(1.3);
+            }
+            28% {
+                transform: scale(1);
+            }
+            42% {
+                transform: scale(1.3);
+            }
+            70% {
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes textFocus {
+            0% {
+                filter: blur(10px);
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                filter: blur(0);
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes glowMove {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.4;
+            }
+            50% {
+                transform: translate(50px, -50px) scale(1.3);
+                opacity: 0.6;
+            }
+            100% {
+                transform: translate(-30px, 30px) scale(0.9);
+                opacity: 0.3;
+            }
+        }
+        
+        @keyframes floatElement {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-40px) rotate(180deg);
+            }
+            100% {
+                transform: translateY(0) rotate(360deg);
+            }
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .window {
+                width: 90%;
+                height: 80%;
+                padding: 20px;
+            }
+            
+            .text-item {
+                font-size: 24px;
+                padding: 8px 16px;
+            }
+            
+            .center-text {
+                font-size: 42px;
+            }
+            
+            .love-text {
+                font-size: 32px;
+            }
+            
+            .heart {
+                width: 100px;
+                height: 90px;
+            }
+            
+            .heart:before, 
+            .heart:after {
+                width: 50px;
+                height: 80px;
+                border-radius: 50px 50px 0 0;
+            }
+            
+            .heart:before {
+                left: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scene">
+        <div class="bg-particles"></div>
+        <div class="glow" style="top: 20%; left: 10%;"></div>
+        <div class="glow" style="top: 70%; left: 80%;"></div>
+        
+        <div class="window">
+            <div class="text-pattern">
+                <div class="text-item text-blue">You?</div>
+                <div class="text-item text-pink">You!</div>
+                <div class="text-item text-blue">You?</div>
+                <div class="text-item text-pink">You!</div>
+                <div class="text-item text-blue">You?</div>
+                <div class="text-item text-pink">You!</div>
+                <div class="text-item text-blue">You?</div>
+                <div class="text-item text-pink">You!</div>
+            </div>
+            
+            <div class="center-text">You!</div>
+            
+            <div class="heart-container">
+                <div class="heart"></div>
+            </div>
+            
+            <div class="love-text">Milana, I love you</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const scene = document.querySelector('.scene');
+            const bgParticles = document.querySelector('.bg-particles');
+            const windowEl = document.querySelector('.window');
+            const textPattern = document.querySelector('.text-pattern');
+            const textItems = document.querySelectorAll('.text-item');
+            const centerText = document.querySelector('.center-text');
+            const heartContainer = document.querySelector('.heart-container');
+            const heart = document.querySelector('.heart');
+            const loveText = document.querySelector('.love-text');
+            const glows = document.querySelectorAll('.glow');
+            
+            // Создание частиц фона
+            function createParticles() {
+                for (let i = 0; i < 80; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    
+                    const size = Math.random() * 12 + 2;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    
+                    particle.style.left = `${Math.random() * 100}%`;
+                    particle.style.top = `${Math.random() * 100}%`;
+                    
+                    // Случайный цвет частицы
+                    const colors = ['rgba(255, 255, 255, 0.4)', 'rgba(106, 177, 234, 0.4)', 'rgba(255, 107, 157, 0.4)'];
+                    particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    const animDuration = Math.random() * 6 + 4;
+                    const animDelay = Math.random() * 5;
+                    
+                    particle.style.animation = `particleAnim ${animDuration}s ease-in ${animDelay}s infinite`;
+                    
+                    bgParticles.appendChild(particle);
+                }
+            }
+            
+            // Создание плавающего текста
+            function createFloatingText() {
+                const texts = ["Forever", "Love", "Together", "Always", "Eternity", "Passion", "Adore", "Devotion", "Romance", "Affection"];
+                
+                for (let i = 0; i < 30; i++) {
+                    const textEl = document.createElement('div');
+                    textEl.className = 'floating-text';
+                    textEl.textContent = texts[i % texts.length];
+                    
+                    textEl.style.left = `${Math.random() * 100}%`;
+                    textEl.style.top = `${Math.random() * 100}%`;
+                    textEl.style.fontSize = `${Math.random() * 12 + 16}px`;
+                    textEl.style.color = `rgba(255, 255, 255, ${Math.random() * 0.2 + 0.1})`;
+                    
+                    const animDuration = Math.random() * 15 + 15;
+                    const animDelay = Math.random() * 5;
+                    textEl.style.animation = `float ${animDuration}s ease-in-out ${animDelay}s infinite, textFocus 3s ease forwards`;
+                    
+                    scene.appendChild(textEl);
+                    
+                    // Анимация появления
+                    setTimeout(() => {
+                        textEl.style.opacity = '1';
+                    }, 6000 + i * 200);
+                }
+            }
+            
+            // Создание плавающих элементов
+            function createFloatingElements() {
+                for (let i = 0; i < 15; i++) {
+                    const element = document.createElement('div');
+                    element.className = 'floating-element';
+                    
+                    const size = Math.random() * 150 + 50;
+                    element.style.width = `${size}px`;
+                    element.style.height = `${size}px`;
+                    
+                    element.style.left = `${Math.random() * 100}%`;
+                    element.style.top = `${Math.random() * 100}%`;
+                    
+                    const animDuration = Math.random() * 20 + 20;
+                    const animDelay = Math.random() * 5;
+                    element.style.animation = `floatElement ${animDuration}s linear ${animDelay}s infinite`;
+                    
+                    scene.appendChild(element);
+                }
+            }
+            
+            // Создание конфетти
+            function createConfetti() {
+                const colors = ['#ff3366', '#6ab1ea', '#ffde59', '#9d65ff', '#6affcd', '#ff6b9d', '#59ffa0', '#ff9d5c'];
+                
+                for (let i = 0; i < 250; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    
+                    const size = Math.random() * 12 + 6;
+                    confetti.style.width = `${size}px`;
+                    confetti.style.height = `${size}px`;
+                    
+                    confetti.style.left = `${Math.random() * 100}%`;
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    // Разные формы конфетти
+                    const shapes = ['50%', '30% 70% 70% 30% / 30% 30% 70% 70%', '50% 50% 50% 50% / 60% 60% 40% 40%'];
+                    confetti.style.borderRadius = shapes[Math.floor(Math.random() * shapes.length)];
+                    
+                    const animDuration = Math.random() * 4 + 3;
+                    const animDelay = Math.random() * 2;
+                    
+                    confetti.style.animation = `confettiFall ${animDuration}s ease-in ${animDelay}s forwards`;
+                    
+                    scene.appendChild(confetti);
+                }
+            }
+            
+            // Анимация свечения
+            function animateGlows() {
+                glows.forEach(glow => {
+                    glow.style.animation = `glowMove ${Math.random() * 10 + 15}s ease-in-out infinite`;
+                    glow.style.opacity = '0.5';
+                });
+            }
+            
+            // Последовательность анимаций
+            setTimeout(() => {
+                // Появление окна
+                windowEl.style.opacity = '1';
+                windowEl.style.transform = 'translate(-50%, -50%) scale(1)';
+                
+                // Появление текстового паттерна
+                textPattern.style.opacity = '1';
+                
+                // Анимация каждого элемента текста
+                textItems.forEach((item, index) => {
+                    setTimeout(() => {
+                        item.style.transform = 'translateY(-15px) scale(1.1)';
+                        
+                        // Добавляем небольшую задержку перед возвратом к исходному состоянию
+                        setTimeout(() => {
+                            item.style.transform = 'translateY(0) scale(1)';
+                            item.style.transition = 'transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                        }, 500);
+                    }, 500 + index * 150);
+                });
+            }, 800);
+            
+            setTimeout(() => {
+                // Исчезновение текстового паттерна
+                textPattern.style.opacity = '0';
+                
+                // Появление центрального текста
+                setTimeout(() => {
+                    centerText.style.opacity = '1';
+                    centerText.style.animation = 'pulse 2.5s infinite, glow 3.5s infinite, textFocus 1.5s ease forwards';
+                }, 1000);
+            }, 4000);
+            
+            setTimeout(() => {
+                // Исчезновение центрального текста
+                centerText.style.opacity = '0';
+                
+                // Появление сердца
+                setTimeout(() => {
+                    heartContainer.style.opacity = '1';
+                    heartContainer.style.animation = 'float 4s ease-in-out infinite';
+                    heart.style.animation = 'heartbeat 1.8s infinite';
+                    
+                    // Появление текста любви
+                    setTimeout(() => {
+                        loveText.style.opacity = '1';
+                        loveText.style.animation = 'float 5s ease-in-out infinite, textFocus 2s ease forwards';
+                        
+                        // Изменение текста
+                        setTimeout(() => {
+                            loveText.innerHTML = 'Milana, <span style="color:#ff3366;text-shadow:0 0 20px rgba(255,51,102,0.9)">I love you</span>';
+                            
+                            // Создание плавающего текста
+                            createFloatingText();
+                            
+                            // Создание плавающих элементов
+                            createFloatingElements();
+                            
+                            // Создание конфетти
+                            createConfetti();
+                            
+                            // Анимация свечения
+                            animateGlows();
+                        }, 2000);
+                    }, 1500);
+                }, 1000);
+            }, 7000);
+            
+            // Инициализация частиц
+            createParticles();
+        });
+    </script>
+</body>
+</html> 
